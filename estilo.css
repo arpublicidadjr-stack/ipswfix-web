@@ -205,5 +205,9 @@ html.no-js .reveal,html.reduce-motion .reveal{opacity:1;transform:none}
 .chat-enviar{background:var(--blue);color:#fff;border:0;border-radius:10px;width:40px;flex:none;font-size:16px;cursor:pointer;transition:filter .15s ease}
 .chat-enviar:hover{filter:brightness(1.1)}
 @media (max-width:460px){
-  .chat-panel{right:16px;bottom:82px}
+  /* En móvil, la altura calculada con el 100vh base dejaba casi sin margen
+     arriba y se sentía como si el chat tapara toda la pantalla. La limitamos
+     a un tamaño de tarjeta más contenido para que siga viéndose como un
+     panel flotante y no como una pantalla completa. */
+  .chat-panel{right:16px;bottom:82px;height:min(62vh,460px)}
 }
