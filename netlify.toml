@@ -1,0 +1,9 @@
+[build]
+  functions = "netlify/functions"
+  publish = "."
+
+[[redirects]]
+  from = "/lector-panic"
+  to = "/panic-logs.html"
+  status = 301
+  force = true

@@ -1,0 +1,9 @@
+{
+  "name": "ipswfix-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sitio estatico de IPSWFix (ipswfix.com) y sus funciones de Netlify.",
+  "dependencies": {
+    "@netlify/blobs": "11.1.13"
+  }
+}
