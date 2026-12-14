@@ -1,0 +1,375 @@
+<!doctype html>
+<!--
+  IPSWFix TPV · Página de confirmación de correo
+  Desplegar en ipswfix.com como:  /tpv-confirmado.html
+  URL pública: https://ipswfix.com/tpv-confirmado.html
+  (Añadir esa URL en Supabase → Authentication → URL Configuration → Redirect URLs
+   y usarla como emailRedirectTo al registrarse desde el TPV.)
+  Archivo único y autocontenido: sin dependencias externas.
+-->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#04102a" />
+    <meta name="description" content="Confirmación de correo de tu cuenta de IPSWFix TPV." />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338b6ff'/%3E%3Cstop offset='1' stop-color='%230057d9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M32 14v20m0 0-8-8m8 8 8-8' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 42v4a6 6 0 0 0 6 6h20a6 6 0 0 0 6-6v-4' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <title>Correo confirmado · IPSWFix TPV</title>
+    <style>
+      :root {
+        --bg: #030b1e;
+        --bg-2: #071a3d;
+        --card: rgba(9, 23, 50, 0.78);
+        --border: rgba(99, 152, 255, 0.24);
+        --text: #f4f8ff;
+        --muted: #b3c3e4;
+        --faint: #7e92bb;
+        --blue: #0a84ff;
+        --blue-light: #38b6ff;
+        --green: #2fd673;
+        --amber: #f5b83d;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body { min-height: 100%; }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(720px 460px at 50% -8%, rgba(10, 132, 255, 0.28), rgba(10, 132, 255, 0) 68%),
+          linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 52%, #02060f 100%);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      /* Rejilla sutil de fondo, como en ipswfix.com */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(96, 150, 255, 0.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(96, 150, 255, 0.07) 1px, transparent 1px);
+        background-size: 54px 54px;
+        background-position: center top;
+        mask-image: radial-gradient(ellipse 90% 70% at 50% 32%, #000 30%, transparent 100%);
+        -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 32%, #000 30%, transparent 100%);
+      }
+
+      .page {
+        position: relative;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        padding: 2.5rem 1.25rem;
+        padding-bottom: max(2.5rem, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+
+      /* ---------- Logo ---------- */
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        text-decoration: none;
+        color: var(--text);
+        min-height: 2.75rem;
+      }
+
+      .logo-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        flex: none;
+        border-radius: 0.7rem;
+        box-shadow: 0 8px 24px rgba(10, 132, 255, 0.45);
+      }
+
+      .logo-word {
+        font-size: 1.65rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        line-height: 1;
+        transform: skewX(-6deg);
+      }
+
+      .logo-word .fix { color: var(--blue); }
+
+      .logo-tpv {
+        margin-left: 0.15rem;
+        padding: 0.28rem 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+        background: rgba(10, 132, 255, 0.08);
+      }
+
+      /* ---------- Tarjeta ---------- */
+      .card {
+        width: 100%;
+        max-width: 27rem;
+        text-align: center;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 1.5rem;
+        padding: 2.5rem 1.75rem 2rem;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+
+      .status-icon {
+        width: 5.25rem;
+        height: 5.25rem;
+        margin: 0 auto 1.5rem;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+
+      .status-icon svg { width: 2.6rem; height: 2.6rem; }
+
+      .status-icon.ok {
+        background: rgba(47, 214, 115, 0.13);
+        border: 1.5px solid rgba(47, 214, 115, 0.55);
+        box-shadow: 0 0 0 8px rgba(47, 214, 115, 0.06), 0 12px 32px rgba(47, 214, 115, 0.18);
+      }
+
+      .status-icon.err {
+        background: rgba(245, 184, 61, 0.12);
+        border: 1.5px solid rgba(245, 184, 61, 0.55);
+        box-shadow: 0 0 0 8px rgba(245, 184, 61, 0.05), 0 12px 32px rgba(245, 184, 61, 0.14);
+      }
+
+      .check-path {
+        stroke-dasharray: 48;
+        stroke-dashoffset: 48;
+        animation: draw-check 0.55s ease-out 0.15s forwards;
+      }
+
+      @keyframes draw-check {
+        to { stroke-dashoffset: 0; }
+      }
+
+      h1 {
+        margin: 0 0 0.85rem;
+        font-size: clamp(1.75rem, 6vw, 2.1rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+      }
+
+      .lead {
+        margin: 0 auto;
+        max-width: 21rem;
+        font-size: 1.05rem;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+
+      .lead strong { color: var(--text); font-weight: 650; }
+
+      /* Estado de error: oculto salvo que el enlace traiga error */
+      .state-error { display: none; }
+      html.has-error .state-ok { display: none; }
+      html.has-error .state-error { display: block; }
+
+      /* ---------- Botón y soporte ---------- */
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        min-height: 3.4rem;
+        margin-top: 2rem;
+        padding: 0.9rem 1.5rem;
+        border-radius: 0.9rem;
+        background: linear-gradient(180deg, #1b93ff, #0071e8);
+        color: #fff;
+        font-size: 1.02rem;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 12px 28px rgba(10, 132, 255, 0.35);
+        transition: filter 0.15s ease, transform 0.15s ease;
+      }
+
+      .btn:hover { filter: brightness(1.1); }
+      .btn:active { transform: translateY(1px); }
+
+      .btn:focus-visible,
+      .support a:focus-visible,
+      .logo:focus-visible {
+        outline: 3px solid var(--blue-light);
+        outline-offset: 3px;
+      }
+
+      .support {
+        margin: 1.4rem 0 0;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        color: var(--faint);
+      }
+
+      .support a {
+        display: inline-block;
+        padding: 0.45rem 0.2rem;
+        margin: -0.45rem -0.2rem;
+        color: var(--blue-light);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .support a:hover { color: #7cc9ff; }
+
+      footer {
+        font-size: 0.82rem;
+        color: var(--faint);
+        letter-spacing: 0.02em;
+      }
+
+      @media (min-width: 640px) {
+        .page { gap: 2.5rem; padding: 3.5rem 1.5rem; }
+        .card { padding: 3rem 2.75rem 2.5rem; }
+        .btn { width: auto; min-width: 15rem; margin-left: auto; margin-right: auto; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .check-path { animation: none; stroke-dashoffset: 0; }
+        .btn { transition: none; }
+      }
+    </style>
+    <script>
+      // Supabase devuelve el resultado en el hash de la URL:
+      //   Éxito:  #access_token=…&type=signup
+      //   Error:  #error=access_denied&error_code=otp_expired&error_description=…
+      // Se detecta antes de pintar para no mostrar un instante el estado
+      // equivocado, y se limpia el hash para que los tokens no queden
+      // visibles en la barra de direcciones.
+      (function () {
+        function paramsFrom(str) {
+          var out = {};
+          if (!str) return out;
+          var pairs = str.replace(/^[#?]/, "").split("&");
+          for (var i = 0; i < pairs.length; i++) {
+            var idx = pairs[i].indexOf("=");
+            if (idx > 0) {
+              try {
+                out[decodeURIComponent(pairs[i].slice(0, idx))] =
+                  decodeURIComponent(pairs[i].slice(idx + 1).replace(/\+/g, " "));
+              } catch (e) { /* par mal formado: se ignora */ }
+            }
+          }
+          return out;
+        }
+
+        window.__ipswfixConfirmState = function () {
+          var hash = paramsFrom(window.location.hash);
+          var query = paramsFrom(window.location.search);
+          var hasError = !!(
+            hash.error || hash.error_code || hash.error_description ||
+            query.error || query.error_code || query.error_description
+          );
+          document.documentElement.classList.toggle("has-error", hasError);
+          document.title = hasError
+            ? "Enlace no válido · IPSWFix TPV"
+            : "Correo confirmado · IPSWFix TPV";
+          return hasError;
+        };
+
+        window.__ipswfixConfirmState();
+
+        // Retirar tokens/errores de la barra de direcciones sin recargar.
+        try {
+          if (window.location.hash || window.location.search) {
+            window.history.replaceState(null, "", window.location.pathname);
+          }
+        } catch (e) { /* en contextos restringidos se deja la URL tal cual */ }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="page">
+      <a class="logo" href="https://ipswfix.com" aria-label="IPSWFix TPV — ir a ipswfix.com">
+        <svg class="logo-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#38b6ff" />
+              <stop offset="1" stop-color="#0057d9" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="15" fill="url(#logo-grad)" />
+          <path d="M46.5 20.5A17.5 17.5 0 1 0 49.5 32" stroke="#fff" stroke-width="4.6"
+                fill="none" stroke-linecap="round" />
+          <path d="M47.5 12.5v8.5h-8.5" stroke="#fff" stroke-width="4.6"
+                fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M32 23v15m0 0-6.5-6.5M32 38l6.5-6.5" stroke="#fff" stroke-width="4.6"
+                fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="logo-word">IPSW<span class="fix">FIX</span></span>
+        <span class="logo-tpv">TPV</span>
+      </a>
+
+      <main class="card">
+        <section class="state-ok" role="status">
+          <div class="status-icon ok" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path class="check-path" d="M11 25.5 20 34.5 37.5 15"
+                    stroke="#2fd673" stroke-width="5"
+                    stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h1>Correo confirmado</h1>
+          <p class="lead">
+            Tu cuenta de <strong>IPSWFix TPV</strong> está lista. Vuelve al
+            programa e inicia sesión con tu correo y contraseña.
+          </p>
+        </section>
+
+        <section class="state-error" role="alert">
+          <div class="status-icon err" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M24 10v17" stroke="#f5b83d" stroke-width="5" stroke-linecap="round" />
+              <circle cx="24" cy="36.5" r="3.1" fill="#f5b83d" />
+            </svg>
+          </div>
+          <h1>Este enlace ya no es válido</h1>
+          <p class="lead">
+            Puede que el enlace de confirmación haya caducado o que ya se haya
+            utilizado. Vuelve a <strong>IPSWFix TPV</strong> y solicita un nuevo
+            correo de confirmación desde la pantalla de acceso.
+          </p>
+        </section>
+
+        <a class="btn" href="https://ipswfix.com">Ir a ipswfix.com</a>
+
+        <p class="support">
+          ¿Necesitas ayuda? Escríbenos a
+          <a href="mailto:soporte@ipswfix.com">soporte@ipswfix.com</a>
+        </p>
+      </main>
+
+      <footer>IPSWFix TPV · Hecho por técnicos, para técnicos</footer>
+    </div>
+
+    <script>
+      // Si el hash cambia sin recargar (p. ej. al pegar otro enlace),
+      // el estado se actualiza en el acto.
+      window.addEventListener("hashchange", function () {
+        if (window.__ipswfixConfirmState) window.__ipswfixConfirmState();
+      });
+    </script>
+  </body>
+</html>
