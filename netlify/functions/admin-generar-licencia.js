@@ -1,102 +1,92 @@
-// Función de Netlify para generar licencias manualmente (sin pasar por Stripe),
-// por ejemplo para dar una licencia a un amigo que va a testear la app.
+// Función de Netlify para generar códigos de activación manualmente
+// (sin pasar por Stripe), por ejemplo para un tester o una venta en mano.
 //
-// Reutiliza la MISMA variable de entorno LICENSE_PRIVATE_KEY_PEM que ya usa
-// stripe-webhook.js, así que la clave privada nunca sale de Netlify.
+// El código corto queda registrado en Supabase (solo su HMAC) y se devuelve
+// UNA vez en la respuesta. Ya no se generan licencias largas.
 //
-// Variable de entorno NUEVA que hay que añadir en Netlify (Site configuration > Environment variables):
-//   ADMIN_KEY   -> una contraseña que te inventes tú, solo para ti (ej: una cadena larga aleatoria)
+// Variables de entorno en Netlify:
+//   ADMIN_KEY                  contraseña larga solo para ti (cabecera x-admin-key)
+//   LICENSE_CODE_PEPPER        secreto para el HMAC de los códigos
+//   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY
+//   RESEND_API_KEY             solo si se pide enviar:true
 //
-// Uso, desde tu terminal, una vez desplegado:
+// Uso:
 //   curl -X POST https://ipswfix.com/.netlify/functions/admin-generar-licencia \
 //     -H "Content-Type: application/json" \
 //     -H "x-admin-key: TU_ADMIN_KEY" \
-//     -d '{"email":"amigo@correo.com","plan":"founder"}'
+//     -d '{"email":"amigo@correo.com","plan":"founder","enviar":true}'
 //
-// Planes válidos: founder (de por vida), pro_annual, monthly, quarterly, semiannual.
+// Planes válidos: founder, pro_annual, monthly, quarterly, semiannual.
+// products opcional: "pro" (defecto) o "pack".
 
-const crypto = require("crypto");
-
-const PLAN_NAMES = {
-  founder: "Fundador (de por vida)",
-  pro_annual: "Pro Anual",
-  monthly: "Mensual",
-  quarterly: "Trimestral",
-  semiannual: "Semestral",
-};
-
-const PLAN_MONTHS = {
-  pro_annual: 12,
-  monthly: 1,
-  quarterly: 3,
-  semiannual: 6,
-};
-
-function base64url(buf) {
-  return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function normalizePem(raw) {
-  if (!raw) return raw;
-  let pem = raw.trim().replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n");
-  try {
-    crypto.createPrivateKey(pem);
-    return pem;
-  } catch (e) {
-    // sigue abajo e intenta reconstruirla
-  }
-  const match = pem.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/);
-  if (!match) {
-    throw new Error("LICENSE_PRIVATE_KEY_PEM: no se encontraron las cabeceras BEGIN/END");
-  }
-  const label = match[1];
-  const body = match[2].replace(/\s+/g, "");
-  const lines = body.match(/.{1,64}/g) || [];
-  return `-----BEGIN ${label}-----\n${lines.join("\n")}\n-----END ${label}-----\n`;
-}
-
-function signLicense(payloadObj) {
-  const privateKey = crypto.createPrivateKey(normalizePem(process.env.LICENSE_PRIVATE_KEY_PEM));
-  const payload = Buffer.from(JSON.stringify(payloadObj), "utf8");
-  const signature = crypto.sign(null, payload, privateKey); // Ed25519
-  return `${base64url(payload)}.${base64url(signature)}`;
-}
+const L = require("./_licencias");
 
 exports.handler = async (event) => {
   try {
     if (event.httpMethod !== "POST") {
-      return { statusCode: 405, body: "Method not allowed" };
+      return L.errorJson(405, "metodo_no_permitido", "Método no permitido.");
     }
 
-    const adminKey = event.headers["x-admin-key"] || event.headers["X-Admin-Key"];
-    if (!process.env.ADMIN_KEY || adminKey !== process.env.ADMIN_KEY) {
-      return { statusCode: 401, body: "No autorizado" };
+    const headers = event.headers || {};
+    const adminKey = headers["x-admin-key"] || headers["X-Admin-Key"];
+    // Comparación en tiempo constante; sin ADMIN_KEY configurada, cerrado.
+    if (!process.env.ADMIN_KEY || !L.timingSafeStringEqual(adminKey, process.env.ADMIN_KEY)) {
+      return L.errorJson(401, "no_autorizado", "No autorizado.");
     }
 
-    const body = JSON.parse(event.body || "{}");
-    const email = body.email;
-    const plan = Object.prototype.hasOwnProperty.call(PLAN_NAMES, body.plan) ? body.plan : "founder";
-
+    const body = L.parseBody(event);
+    const email = L.validEmail(body.email);
+    const plan = L.PLANES_VENDIBLES.includes(body.plan) ? body.plan : null;
+    const products = body.products === undefined ? "pro"
+      : (L.PRODUCTOS.includes(body.products) ? body.products : null);
     if (!email) {
-      return { statusCode: 400, body: "Falta email" };
+      return L.errorJson(400, "email_invalido", "Falta un email válido.");
+    }
+    if (!plan) {
+      return L.errorJson(400, "plan_invalido",
+        `Plan no válido. Usa uno de: ${L.PLANES_VENDIBLES.join(", ")}.`);
+    }
+    if (!products) {
+      return L.errorJson(400, "products_invalido", 'products debe ser "pro" o "pack".');
     }
 
-    const payload = { email, plan, issued: new Date().toISOString().slice(0, 10) };
-    if (plan !== "founder") {
-      const expires = new Date();
-      expires.setMonth(expires.getMonth() + PLAN_MONTHS[plan]);
-      payload.expires = expires.toISOString().slice(0, 10);
+    const expiresAt = L.expiresForPlan(plan);
+    const { licencia, code } = await L.crearLicenciaConCodigo({
+      email,
+      plan,
+      products,
+      estado: "sin_activar",
+      expires_at: expiresAt ? expiresAt.toISOString() : null,
+      es_prueba: false,
+    });
+
+    let correoEnviado = false;
+    let aviso = null;
+    if (body.enviar === true) {
+      try {
+        await L.sendCodeEmail(email, plan, code);
+        correoEnviado = true;
+      } catch (e) {
+        // El código ya existe: lo devolvemos igualmente para no perderlo.
+        console.error("admin-generar-licencia: correo falló:", e.message);
+        aviso = "El código se creó pero el correo no se pudo enviar; pásaselo tú al cliente.";
+      }
     }
 
-    const licenseKey = signLicense(payload);
-
-    return {
-      statusCode: 200,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, plan: PLAN_NAMES[plan], expires: payload.expires || null, licenseKey }),
-    };
+    return L.json(200, {
+      ok: true,
+      code,
+      license_id: licencia.id,
+      email,
+      plan,
+      plan_nombre: L.PLAN_NAMES[plan],
+      products,
+      expires: expiresAt ? L.fmtFecha(expiresAt) : null,
+      correo_enviado: correoEnviado,
+      ...(aviso ? { aviso } : {}),
+    });
   } catch (err) {
-    console.error(err);
-    return { statusCode: 500, body: "Error interno: " + err.message };
+    console.error("admin-generar-licencia:", err);
+    return L.errorJson(500, "error_interno", "Error interno del servidor.");
   }
 };
