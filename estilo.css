@@ -44,6 +44,7 @@ section h2{font-size:clamp(28px,4vw,42px);margin-top:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px}
 .card h3{font-size:20px;display:flex;align-items:center;gap:10px}
 .badge{background:var(--blue);color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:3px 10px}
+code{background:var(--line);color:var(--fg);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;padding:2px 7px;border-radius:6px}
 .card ul{list-style:none;padding:0;margin:18px 0 0}
 .card li{padding:9px 0 9px 30px;position:relative;color:var(--fg2);border-top:1px solid var(--line)}
 .card li:first-child{border-top:0}
