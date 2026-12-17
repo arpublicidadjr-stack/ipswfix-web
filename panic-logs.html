@@ -3,10 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lector de panic logs gratis · IPSWFix</title>
+<title>Leer panic log de iPhone gratis online · IPSWFix</title>
 <meta name="description" content="Pega o sube un panic log y entérate en claro qué dice: tipo de panic, posible subsistema implicado y texto completo. 3 lecturas gratis en la web; en el programa, ilimitadas para siempre.">
-<meta property="og:title" content="Lector de panic logs gratis · IPSWFix">
-<meta property="og:description" content="Analiza un panic log aquí mismo, sin instalar nada. 3 lecturas gratis en la web.">
+<link rel="canonical" href="https://ipswfix.com/panic-logs.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ipswfix.com/panic-logs.html">
+<meta property="og:title" content="Leer panic log de iPhone gratis online · IPSWFix">
+<meta property="og:description" content="Analiza un panic log de iPhone aquí mismo, sin instalar nada. 3 lecturas gratis en la web; en el programa, ilimitadas para siempre.">
+<meta property="og:image" content="https://ipswfix.com/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Leer panic log de iPhone gratis online · IPSWFix">
+<meta name="twitter:description" content="Analiza un panic log de iPhone aquí mismo, sin instalar nada. 3 lecturas gratis en la web; en el programa, ilimitadas para siempre.">
+<meta name="twitter:image" content="https://ipswfix.com/logo.png">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>
@@ -78,6 +86,20 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       <div class="eyebrow reveal">Cómo funciona</div>
       <h2 class="reveal">Una pista, no un diagnóstico cerrado</h2>
       <p class="sub reveal" style="margin:16px 0 0;text-align:left;max-width:none">Esta versión web busca patrones conocidos dentro del panic (I2C, pantalla, batería, módem, Wi-Fi/Bluetooth, NAND, Secure Enclave, térmico, watchdog, CPU, puerto de carga, audio, cámara…) para darte una idea rápida de por dónde mirar. Es una lectura simplificada, pensada para un vistazo rápido antes de abrir el equipo. El programa de escritorio, además, da las posibles fallas ya en orden según el caso real, y la lectura ahí no tiene límite.</p>
+    </div>
+  </section>
+
+  <section id="sobre-panic-logs">
+    <div class="wrap" style="max-width:760px">
+      <div class="eyebrow reveal">Para entender mejor</div>
+      <h2 class="reveal">Qué es un panic log y por qué importa</h2>
+      <div class="sub reveal" style="margin:16px 0 0;text-align:left;max-width:none">
+        <p>Un panic log es el volcado que guarda el iPhone cuando el sistema detecta un fallo grave y se reinicia solo para protegerse. No es un archivo pensado para el usuario: es un informe técnico, con pilas de llamadas, registros del kernel y, muchas veces, el nombre del subsistema que estaba activo justo antes del reinicio. Leerlo a mano es lento y requiere conocer la jerga de Apple; por eso IPSWFix lo analiza por ti y te señala, en claro, por dónde mirar primero.</p>
+        <p><strong>iPhone que se reinicia cada pocos minutos.</strong> Es uno de los síntomas más habituales que llegan al taller: el equipo arranca, dura dos o tres minutos encendido y se apaga o reinicia solo, a veces en bucle. El panic log de ese momento suele apuntar a un componente concreto, pantalla, batería, placa, un sensor, pero el mismo síntoma puede tener varias causas distintas en equipos distintos, así que conviene tratarlo como punto de partida y no como veredicto cerrado.</p>
+        <p><strong>SMC PANIC.</strong> Es uno de los tipos de panic que puede aparecer en el registro: indica que el System Management Controller, el chip que vigila energía, batería, carga y temperatura, ha forzado el apagado por una condición que consideró insegura. No siempre señala al mismo componente, por eso conviene cruzarlo con el resto del historial del equipo antes de sustituir nada.</p>
+        <p><strong>thermalmonitord missing sensor.</strong> Aparece cuando el proceso que vigila la temperatura del iPhone deja de recibir lectura de alguno de sus sensores térmicos. Puede deberse al propio sensor, a su conexión con la placa, o a otro fallo que arrastra consigo la pérdida de esa lectura. El panic log te dice qué faltó, no por qué faltó: ese paso sigue siendo del técnico.</p>
+        <p>Por eso IPSWFix no se queda en que esto es un panic de tipo X: ordena las posibles fallas relacionadas con lo que encuentra en el log, según patrones vistos en casos reales de taller, para que empieces a descartar por el sitio con más probabilidad y no a ciegas. La decisión final, qué pieza cambiar o qué probar antes, sigue siendo tuya; el programa te ahorra la primera criba.</p>
+      </div>
     </div>
   </section>
 
