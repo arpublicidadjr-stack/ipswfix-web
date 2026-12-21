@@ -22,7 +22,7 @@ const crypto = require("crypto");
 const { getStore } = require("@netlify/blobs");
 
 const LIMITE = 3;
-const RESET_DIAS = 30;
+const RESET_DIAS = 1;
 const RESET_MS = RESET_DIAS * 24 * 60 * 60 * 1000;
 
 function obtenerIp(event) {

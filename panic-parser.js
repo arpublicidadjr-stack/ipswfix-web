@@ -214,12 +214,12 @@
   function actualizarRestante(restante) {
     if (!elRestante || !elBoton) return;
     if (restante <= 0) {
-      elRestante.textContent = "Has usado tus " + LIMITE + " lecturas gratis en la web.";
+      elRestante.textContent = "Has usado tus " + LIMITE + " lecturas gratis de hoy.";
       elRestante.classList.add("agotado");
       elBoton.disabled = true;
       if (elPaywall) elPaywall.style.display = "block";
     } else {
-      elRestante.innerHTML = "Te quedan <b>" + restante + "</b> de " + LIMITE + " lecturas gratis en la web.";
+      elRestante.innerHTML = "Te quedan <b>" + restante + "</b> de " + LIMITE + " lecturas gratis hoy.";
       elRestante.classList.remove("agotado");
       elBoton.disabled = false;
       if (elPaywall) elPaywall.style.display = "none";
