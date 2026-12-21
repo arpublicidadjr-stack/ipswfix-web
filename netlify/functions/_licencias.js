@@ -326,6 +326,31 @@ function sbDelete(table, params) {
   return sbRequest("DELETE", table, params);
 }
 
+// Cuenta filas sin traerlas (cabecera Content-Range de PostgREST: */N).
+// Para estadísticas: nunca trae columnas, solo el número.
+async function sbCount(table, params) {
+  const { url, key } = supabaseConfig();
+  const qs = `?${new URLSearchParams({ select: "id", limit: "0", ...(params || {}) }).toString()}`;
+  const res = await fetch(`${url}/rest/v1/${table}${qs}`, {
+    method: "GET",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      Prefer: "count=exact",
+    },
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    const err = new Error(`Supabase COUNT ${table} -> ${res.status}: ${String(text).slice(0, 500)}`);
+    err.status = res.status;
+    err.body = text;
+    throw err;
+  }
+  const range = res.headers.get("content-range") || "";
+  const m = range.match(/\/(\d+)$/);
+  return m ? Number(m[1]) : 0;
+}
+
 // Filtro OR de PostgREST con valores entrecomillados (email/device/ip).
 function orFilter(pairs) {
   const esc = (v) => `"${String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
@@ -600,6 +625,7 @@ module.exports = {
   sbInsert,
   sbUpdate,
   sbDelete,
+  sbCount,
   orFilter,
   isExpired,
   estadoError,
