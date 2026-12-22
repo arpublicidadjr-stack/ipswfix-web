@@ -7,3 +7,10 @@
   to = "/panic-logs.html"
   status = 301
   force = true
+
+# URL limpia para el sitemap y el canonical: sirve el mismo contenido sin
+# redirigir (200, no 301), así /panic-logs es la URL real, no un salto.
+[[redirects]]
+  from = "/panic-logs"
+  to = "/panic-logs.html"
+  status = 200
